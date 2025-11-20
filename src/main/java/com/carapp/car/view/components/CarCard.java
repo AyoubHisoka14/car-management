@@ -136,7 +136,7 @@ public class CarCard extends Div {
                 createDetailItem(VaadinIcon.BARCODE, "FIN", carDto.getFin()),
                 createDetailItem(VaadinIcon.USER, "Owner", carDto.getOwnerUsername()),
                 createDetailItem(VaadinIcon.PAINTBRUSH, "Color", carDto.getColor()),
-                createDetailItem(VaadinIcon.DOLLAR, "Price", String.valueOf(carDto.getPrice())),
+                createDetailItem(VaadinIcon.DOLLAR, "Price", String.valueOf((int) carDto.getPrice())),
                 createDetailItem(VaadinIcon.ROAD, "Mileage", carDto.getMileage() + " km")
         );
 

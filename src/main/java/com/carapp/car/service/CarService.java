@@ -59,8 +59,12 @@ public class CarService {
     }
 
     public String getValidationError(CarDto carDto) {
+
         if (carDto.getFin() == null || carDto.getFin().isBlank()) {
             return "FIN is required";
+        }
+        if (carRepository.existsByFinAndIdNot(carDto.getFin(), carDto.getId())) {
+            return "A car with this FIN already exists";
         }
         if (carDto.getMake() == null || carDto.getMake().isBlank()) {
             return "Make is required";
