@@ -242,12 +242,13 @@ public class CarView extends HorizontalLayout {
             String error = carService.getValidationError(carDto);
             if (error != null) {
                 showErrorNotification(error);
-                return;
+                return false;
             }
             carService.saveCar(carDto, currentUser);
             loadAllCars();
             updateView();
             showSuccessNotification("Car added successfully!");
+            return true;
         });
 
         dialog.open();
@@ -271,12 +272,13 @@ public class CarView extends HorizontalLayout {
             String error = carService.getValidationError(updatedDto);
             if (error != null) {
                 showErrorNotification(error);
-                return;
+                return false;
             }
             carService.updateCar(updatedDto);
             loadAllCars();
             updateView();
             showSuccessNotification("Car updated successfully!");
+            return true;
         });
 
         dialog.open();

@@ -15,12 +15,13 @@ import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class CarFormDialog extends Dialog {
 
     private final CarDto carDto;
 
-    public CarFormDialog(CarDto carDto, boolean isEditMode, Consumer<CarDto> onSave) {
+    public CarFormDialog(CarDto carDto, boolean isEditMode, Function<CarDto, Boolean> onSave) {
         this.carDto = carDto;
 
         setHeaderTitle(isEditMode ? "Edit Car" : "Add New Car");
@@ -29,8 +30,10 @@ public class CarFormDialog extends Dialog {
         FormLayout formLayout = createCarForm();
 
         Button saveButton = new Button("Save", new Icon(VaadinIcon.CHECK), e -> {
-            onSave.accept(carDto);
-            close();
+            boolean success = onSave.apply(carDto);
+            if (success) {
+                close();
+            }
         });
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
