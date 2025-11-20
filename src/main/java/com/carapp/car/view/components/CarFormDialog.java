@@ -88,7 +88,7 @@ public class CarFormDialog extends Dialog {
         mileageField.addValueChangeListener(e -> carDto.setMileage(e.getValue() != null ? e.getValue() : 0));
         mileageField.setMin(1);
 
-        formLayout.add(finField, makeField, modelField, yearField, colorField, priceField, mileageField);
+        formLayout.add(finField, makeField, modelField, colorField, priceField, mileageField);
         formLayout.setResponsiveSteps(
                 new FormLayout.ResponsiveStep("0", 1),
                 new FormLayout.ResponsiveStep("400px", 2)

@@ -104,7 +104,7 @@ public class CarCard extends Div {
                 .set("font-size", "var(--lumo-font-size-l)")
                 .set("text-align", "center");
 
-        VerticalLayout content = new VerticalLayout(carIcon, makeModel);
+        VerticalLayout content = new VerticalLayout(carIcon);
         content.setAlignItems(FlexComponent.Alignment.CENTER);
         content.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         content.setPadding(true);
@@ -119,13 +119,12 @@ public class CarCard extends Div {
         info.setPadding(true);
         info.setSpacing(true);
 
-        Span title = new Span(carDto.getYear() + " " + carDto.getModel());
+        Span title = new Span(carDto.getMake() + " " + carDto.getModel());
         title.getStyle()
                 .set("font-size", "var(--lumo-font-size-xl)")
                 .set("font-weight", "bold")
                 .set("color", "var(--lumo-header-text-color)");
 
-        // Details grid
         Div detailsGrid = new Div();
         detailsGrid.getStyle()
                 .set("display", "grid")
@@ -135,10 +134,14 @@ public class CarCard extends Div {
         detailsGrid.add(
                 createDetailItem(VaadinIcon.BARCODE, "FIN", carDto.getFin()),
                 createDetailItem(VaadinIcon.USER, "Owner", carDto.getOwnerUsername()),
-                createDetailItem(VaadinIcon.PAINTBRUSH, "Color", carDto.getColor()),
-                createDetailItem(VaadinIcon.DOLLAR, "Price", String.valueOf((int) carDto.getPrice())),
-                createDetailItem(VaadinIcon.ROAD, "Mileage", carDto.getMileage() + " km")
+                createDetailItem(VaadinIcon.PAINTBRUSH, "Color", carDto.getColor())
         );
+        if (carDto.getPrice() > 0) {
+            detailsGrid.add(createDetailItem(VaadinIcon.DOLLAR, "Price", String.valueOf((int) carDto.getPrice())));
+        }
+        if (carDto.getMileage() > 0) {
+            detailsGrid.add(createDetailItem(VaadinIcon.DOLLAR, "Mileage", carDto.getMileage() + " km"));
+        }
 
         info.add(title, detailsGrid);
         return info;

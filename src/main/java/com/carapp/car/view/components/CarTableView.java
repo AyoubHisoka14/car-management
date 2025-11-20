@@ -19,10 +19,8 @@ public class CarTableView extends Grid<CarDto> {
 
         addColumn(CarDto::getMake).setHeader("Make").setSortable(true).setResizable(true);
         addColumn(CarDto::getModel).setHeader("Model").setSortable(true).setResizable(true);
-        addColumn(CarDto::getYear).setHeader("Year").setSortable(true).setResizable(true);
         addColumn(CarDto::getColor).setHeader("Color").setSortable(true).setResizable(true);
         addColumn(CarDto::getFin).setHeader("FIN").setSortable(true).setResizable(true);
-        addColumn(CarDto::getOwnerUsername).setHeader("Owner").setSortable(true).setResizable(true);
 
         addComponentColumn(carDto -> {
             boolean isOwner = carDto.getOwnerUsername().equals(currentUsername);
