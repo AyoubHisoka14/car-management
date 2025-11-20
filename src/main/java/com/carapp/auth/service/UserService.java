@@ -3,18 +3,19 @@ package com.carapp.auth.service;
 
 import com.carapp.auth.model.User;
 import com.carapp.auth.repository.UserRepository;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
 @Service
-public class AuthService {
+public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -31,5 +32,13 @@ public class AuthService {
 
         userRepository.save(user);
     }
+
+    public User getCurrentUser(UserDetails userDetails) {
+        if (userDetails == null) {
+            return null;
+        }
+        return userRepository.findByUsername(userDetails.getUsername()).orElse(null);
+    }
+
 }
 

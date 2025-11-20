@@ -1,0 +1,167 @@
+package com.carapp.car.view.components;
+
+import com.carapp.dto.CarDto;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+
+public class CarCard extends Div {
+
+    private final CarDto carDto;
+
+    public CarCard(CarDto carDto, boolean isOwner, Runnable onEdit, Runnable onDelete) {
+        this.carDto = carDto;
+
+        getStyle()
+                .set("border", "1px solid var(--lumo-contrast-30pct)")
+                .set("border-radius", "var(--lumo-border-radius-l)")
+                .set("padding", "0")
+                .set("background-color", "var(--lumo-base-color)")
+                .set("transition", "all 0.3s ease")
+                .set("flex", "1 1")
+                .set("min-width", "400px")
+                .set("max-width", "calc(33% - var(--lumo-space-m))")
+                .set("display", "flex")
+                .set("flex-direction", "column");
+
+        getElement().addEventListener("mouseenter", e -> {
+            getStyle()
+                    .set("transform", "translateY(-2px)")
+                    .set("box-shadow", "0 4px 10px rgba(0,0,0,0.2)");
+        });
+        getElement().addEventListener("mouseleave", e -> {
+            getStyle()
+                    .set("transform", "translateY(0)")
+                    .set("box-shadow", "none");
+        });
+
+        HorizontalLayout mainLayout = new HorizontalLayout();
+        mainLayout.setWidthFull();
+        mainLayout.setPadding(false);
+        mainLayout.setSpacing(false);
+        mainLayout.setAlignItems(FlexComponent.Alignment.STRETCH);
+        mainLayout.getStyle().set("flex", "1");
+
+        Div logoSection = createLogoSection();
+        logoSection.setWidth("40%");
+
+        VerticalLayout infoSection = createInfoSection();
+        mainLayout.add(logoSection, infoSection);
+
+        if (isOwner) {
+            HorizontalLayout actions = new HorizontalLayout();
+            actions.getStyle()
+                    .set("padding", "var(--lumo-space-s)")
+                    .set("gap", "var(--lumo-space-s)");
+            actions.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+
+            Button editButton = new Button("Edit", new Icon(VaadinIcon.EDIT), e -> onEdit.run());
+            editButton.getStyle()
+                    .set("background-color", "var(--lumo-primary-color-10pct)")
+                    .set("cursor", "pointer")
+                    .set("width", "40%");
+
+
+            Button deleteButton = new Button("Delete", new Icon(VaadinIcon.TRASH), e -> onDelete.run());
+            deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+            deleteButton.getStyle()
+                    .set("background-color", "var(--lumo-error-color-10pct)")
+                    .set("cursor", "pointer")
+                    .set("width", "40%");
+
+            actions.add(editButton, deleteButton);
+            add(mainLayout, actions);
+        } else {
+            add(mainLayout);
+        }
+    }
+
+    private Div createLogoSection() {
+        Div logoContainer = new Div();
+        logoContainer.getStyle()
+                .set("display", "flex")
+                .set("align-items", "center")
+                .set("justify-content", "center")
+                .set("min-width", "150px")
+                .set("background", "linear-gradient(135deg, #667eea 0%, #764ba2 100%)")
+                .set("border-radius", "var(--lumo-border-radius-l) 0 0 var(--lumo-border-radius-l)");
+
+        Icon carIcon = new Icon(VaadinIcon.CAR);
+        carIcon.setSize("80px");
+        carIcon.getStyle()
+                .set("color", "white");
+
+        Span makeModel = new Span(carDto.getMake());
+        makeModel.getStyle()
+                .set("color", "white")
+                .set("font-weight", "bold")
+                .set("font-size", "var(--lumo-font-size-l)")
+                .set("text-align", "center");
+
+        VerticalLayout content = new VerticalLayout(carIcon, makeModel);
+        content.setAlignItems(FlexComponent.Alignment.CENTER);
+        content.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        content.setPadding(true);
+        content.setSpacing(false);
+
+        logoContainer.add(content);
+        return logoContainer;
+    }
+
+    private VerticalLayout createInfoSection() {
+        VerticalLayout info = new VerticalLayout();
+        info.setPadding(true);
+        info.setSpacing(true);
+
+        Span title = new Span(carDto.getYear() + " " + carDto.getModel());
+        title.getStyle()
+                .set("font-size", "var(--lumo-font-size-xl)")
+                .set("font-weight", "bold")
+                .set("color", "var(--lumo-header-text-color)");
+
+        // Details grid
+        Div detailsGrid = new Div();
+        detailsGrid.getStyle()
+                .set("display", "grid")
+                .set("grid-template-columns", "1fr 1fr")
+                .set("gap", "var(--lumo-space-s) var(--lumo-space-xl)");
+
+        detailsGrid.add(
+                createDetailItem(VaadinIcon.BARCODE, "FIN", carDto.getFin()),
+                createDetailItem(VaadinIcon.USER, "Owner", carDto.getOwnerUsername()),
+                createDetailItem(VaadinIcon.PAINTBRUSH, "Color", carDto.getColor()),
+                createDetailItem(VaadinIcon.DOLLAR, "Price", String.valueOf(carDto.getPrice())),
+                createDetailItem(VaadinIcon.ROAD, "Mileage", carDto.getMileage() + " km")
+        );
+
+        info.add(title, detailsGrid);
+        return info;
+    }
+
+    private Div createDetailItem(VaadinIcon iconType, String label, String value) {
+        Div item = new Div();
+        item.getStyle()
+                .set("display", "flex")
+                .set("align-items", "center")
+                .set("gap", "var(--lumo-space-xs)")
+                .set("padding", "var(--lumo-space-xs) 0");
+
+        Icon icon = new Icon(iconType);
+        icon.setSize("16px");
+        icon.getStyle().set("color", "var(--lumo-secondary-text-color)");
+
+        Span text = new Span(value);
+        text.getStyle()
+                .set("font-size", "var(--lumo-font-size-s)")
+                .set("color", "var(--lumo-body-text-color)");
+
+        item.add(icon, text);
+        return item;
+    }
+}

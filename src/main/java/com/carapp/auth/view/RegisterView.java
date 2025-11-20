@@ -1,8 +1,10 @@
 package com.carapp.auth.view;
 
-import com.carapp.auth.service.AuthService;
+import com.carapp.auth.service.UserService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -13,15 +15,20 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.spring.security.AuthenticationContext;
+import org.springframework.security.core.userdetails.UserDetails;
 
 @Route(value = "register", autoLayout = false)
 @PageTitle("Register")
 @AnonymousAllowed
-public class RegisterView extends VerticalLayout {
+public class RegisterView extends VerticalLayout implements BeforeEnterObserver {
 
-    public RegisterView(AuthService userService) {
+    private final AuthenticationContext authContext;
+
+    public RegisterView(UserService userService, AuthenticationContext authContext) {
+        this.authContext = authContext;
+
         setSizeFull();
         setAlignItems(Alignment.CENTER);
         setJustifyContentMode(JustifyContentMode.CENTER);
@@ -67,8 +74,10 @@ public class RegisterView extends VerticalLayout {
         Button backToLogin = new Button("Already have an account? Login", click ->
                 UI.getCurrent().navigate("login")
         );
-        backToLogin.setWidthFull();
-        backToLogin.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        backToLogin.getStyle()
+                .set("width", "90%")
+                .set("background-color", "var(--lumo-primary-color-10pct)")
+                .set("cursor", "pointer");
 
         VerticalLayout formContainer = new VerticalLayout(
                 title,
@@ -80,10 +89,18 @@ public class RegisterView extends VerticalLayout {
                 backToLogin
         );
         formContainer.setWidth("350px");
+        formContainer.setAlignItems(Alignment.CENTER);
         formContainer.setPadding(true);
         formContainer.setSpacing(true);
 
         add(formContainer);
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        if (authContext.getAuthenticatedUser(UserDetails.class).isPresent()) {
+            event.forwardTo("");
+        }
     }
 }
 

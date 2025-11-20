@@ -37,18 +37,7 @@ public class SecurityConfig {
         http.with(VaadinSecurityConfigurer.vaadin(), vaadin ->
             vaadin.loginView(LoginView.class)
         );
-
-        http.formLogin(form -> form
-                .loginPage("/login")
-                .defaultSuccessUrl("/", true)
-                .permitAll()
-        );
-
-        http.logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login")
-        );
-
+        
         return http.build();
     }
 

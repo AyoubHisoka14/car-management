@@ -1,14 +1,13 @@
 package com.carapp.car.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.carapp.auth.model.User;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.checkerframework.common.aliasing.qual.Unique;
 
 import java.time.LocalDateTime;
 
@@ -23,7 +22,12 @@ public class Car {
     private long id;
 
     @NotBlank
+    @Column(unique = true)
     private String fin;
+
+    @NotNull
+    @ManyToOne
+    private User owner;
 
     @NotBlank
     private String make;
@@ -41,5 +45,4 @@ public class Car {
     private int mileage;
 
     private LocalDateTime createdAt;
-
 }
