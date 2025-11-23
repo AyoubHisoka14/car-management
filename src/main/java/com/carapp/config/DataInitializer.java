@@ -2,6 +2,8 @@ package com.carapp.config;
 
 import com.carapp.auth.model.User;
 import com.carapp.auth.repository.UserRepository;
+import com.carapp.company.model.Company;
+import com.carapp.company.repository.CompanyRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,10 +15,12 @@ import java.time.LocalDateTime;
 public class DataInitializer {
 
     private final UserRepository userRepository;
+    private final CompanyRepository companyRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public DataInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(UserRepository userRepository, CompanyRepository CompanyRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.companyRepository = CompanyRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -43,4 +47,5 @@ public class DataInitializer {
         System.out.println("  Password: admin123");
         System.out.println("═══════════════════════════════════════");
     }
+
 }

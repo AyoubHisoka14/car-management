@@ -1,6 +1,8 @@
 package com.carapp.car.view.components;
 
+import com.carapp.company.model.Company;
 import com.carapp.dto.CarDto;
+import com.carapp.dto.CompanyDto;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -11,11 +13,13 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
+import java.util.stream.Collectors;
+
 public class CarCard extends Div {
 
     private final CarDto carDto;
 
-    public CarCard(CarDto carDto, boolean isOwner, Runnable onEdit, Runnable onDelete) {
+    public CarCard(CarDto carDto, boolean isOwner, boolean isCompanyCard, Runnable onEdit, Runnable onDelete) {
         this.carDto = carDto;
 
         getStyle()
@@ -51,7 +55,7 @@ public class CarCard extends Div {
         Div logoSection = createLogoSection();
         logoSection.setWidth("40%");
 
-        VerticalLayout infoSection = createInfoSection();
+        VerticalLayout infoSection = createInfoSection(isCompanyCard);
         mainLayout.add(logoSection, infoSection);
 
         if (isOwner) {
@@ -77,6 +81,22 @@ public class CarCard extends Div {
 
             actions.add(editButton, deleteButton);
             add(mainLayout, actions);
+        } else if (isCompanyCard) {
+            HorizontalLayout actions = new HorizontalLayout();
+            actions.getStyle()
+                    .set("padding", "var(--lumo-space-s)")
+                    .set("gap", "var(--lumo-space-s)");
+            actions.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+
+            Button deleteButton = new Button("Remove from Company", new Icon(VaadinIcon.TRASH), e -> onDelete.run());
+            deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+            deleteButton.getStyle()
+                    .set("background-color", "var(--lumo-error-color-10pct)")
+                    .set("cursor", "pointer")
+                    .set("width", "60%");
+
+            actions.add(deleteButton);
+            add(mainLayout, actions);
         } else {
             add(mainLayout);
         }
@@ -97,13 +117,6 @@ public class CarCard extends Div {
         carIcon.getStyle()
                 .set("color", "white");
 
-        Span makeModel = new Span(carDto.getMake());
-        makeModel.getStyle()
-                .set("color", "white")
-                .set("font-weight", "bold")
-                .set("font-size", "var(--lumo-font-size-l)")
-                .set("text-align", "center");
-
         VerticalLayout content = new VerticalLayout(carIcon);
         content.setAlignItems(FlexComponent.Alignment.CENTER);
         content.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
@@ -114,7 +127,7 @@ public class CarCard extends Div {
         return logoContainer;
     }
 
-    private VerticalLayout createInfoSection() {
+    private VerticalLayout createInfoSection(boolean isCompanyCard) {
         VerticalLayout info = new VerticalLayout();
         info.setPadding(true);
         info.setSpacing(true);
@@ -136,6 +149,14 @@ public class CarCard extends Div {
                 createDetailItem(VaadinIcon.USER, "Owner", carDto.getOwnerUsername()),
                 createDetailItem(VaadinIcon.PAINTBRUSH, "Color", carDto.getColor())
         );
+        if (!isCompanyCard) {
+            detailsGrid.add(
+                createDetailItem(VaadinIcon.BUILDING, "Company",
+                        carDto.getCompanies().isEmpty() ? "No Companies" :
+                                carDto.getCompanies().stream().map(CompanyDto::getName).collect(Collectors.joining(", "))
+                )
+            );
+        }
         if (carDto.getPrice() > 0) {
             detailsGrid.add(createDetailItem(VaadinIcon.DOLLAR, "Price", String.valueOf((int) carDto.getPrice())));
         }
@@ -151,20 +172,30 @@ public class CarCard extends Div {
         Div item = new Div();
         item.getStyle()
                 .set("display", "flex")
-                .set("align-items", "center")
                 .set("gap", "var(--lumo-space-xs)")
-                .set("padding", "var(--lumo-space-xs) 0");
+                .set("padding", "var(--lumo-space-xs) 0")
+                .set("align-items", "center");
 
         Icon icon = new Icon(iconType);
         icon.setSize("16px");
-        icon.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        icon.getStyle().set("color", "var(--lumo-secondary-text-color)")
+                .set("flex-shrink", "0");
+
+        Div textWrapper = new Div();
+        textWrapper.getStyle()
+                .set("white-space", "normal")
+                .set("overflow-wrap", "break-word")
+                .set("flex", "1");
 
         Span text = new Span(value);
         text.getStyle()
                 .set("font-size", "var(--lumo-font-size-s)")
                 .set("color", "var(--lumo-body-text-color)");
 
-        item.add(icon, text);
+        textWrapper.add(text);
+
+        item.add(icon, textWrapper);
         return item;
     }
+
 }

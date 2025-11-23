@@ -1,6 +1,7 @@
 package com.carapp.auth.view;
 
 import com.carapp.auth.service.UserService;
+import com.carapp.company.service.CompanyService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -26,7 +27,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
 
     private final AuthenticationContext authContext;
 
-    public RegisterView(UserService userService, AuthenticationContext authContext) {
+    public RegisterView(UserService userService, CompanyService companyService, AuthenticationContext authContext) {
         this.authContext = authContext;
 
         setSizeFull();

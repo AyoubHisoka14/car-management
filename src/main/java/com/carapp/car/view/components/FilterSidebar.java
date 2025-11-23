@@ -18,7 +18,7 @@ public class FilterSidebar extends VerticalLayout {
     private final TextField searchField;
     private final RadioButtonGroup<String> filterRadio;
 
-    public FilterSidebar(Consumer<FilterChange> onFilterChange) {
+    public FilterSidebar(boolean isCarView, Consumer<FilterChange> onFilterChange) {
         setWidth("280px");
         getStyle()
                 .set("background", "var(--lumo-contrast-5pct)")
@@ -48,6 +48,7 @@ public class FilterSidebar extends VerticalLayout {
         filterRadio.setValue("All Cars");
         filterRadio.addValueChangeListener(e -> notifyFilterChange(onFilterChange));
 
+        filterRadio.setVisible(isCarView);
         add(titleLayout, searchField, filterRadio);
         setPadding(false);
         setSpacing(true);
@@ -56,7 +57,8 @@ public class FilterSidebar extends VerticalLayout {
     private void notifyFilterChange(Consumer<FilterChange> listener) {
         FilterChange change = new FilterChange(
                 searchField.getValue(),
-                "My Cars".equals(filterRadio.getValue())
+                "My Cars".equals(filterRadio.getValue()),
+                "Company Cars".equals(filterRadio.getValue())
         );
         listener.accept(change);
     }
@@ -65,7 +67,7 @@ public class FilterSidebar extends VerticalLayout {
         private final String searchTerm;
         private final boolean showOnlyOwn;
 
-        public FilterChange(String searchTerm, boolean showOnlyOwn) {
+        public FilterChange(String searchTerm, boolean showOnlyOwn, boolean shownOnlyCompanyCars) {
             this.searchTerm = searchTerm;
             this.showOnlyOwn = showOnlyOwn;
         }

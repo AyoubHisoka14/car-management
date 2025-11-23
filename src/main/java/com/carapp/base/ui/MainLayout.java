@@ -1,7 +1,9 @@
 package com.carapp.base.ui;
 
-import com.vaadin.flow.component.Text;
-import com.vaadin.flow.component.UI;
+import com.carapp.auth.model.User;
+import com.carapp.auth.service.UserService;
+import com.carapp.car.view.components.EditProfileDialog;
+import com.carapp.company.service.CompanyService;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
@@ -9,37 +11,35 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.sidenav.SideNav;
-import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.router.Layout;
-import com.vaadin.flow.server.menu.MenuConfiguration;
-import com.vaadin.flow.server.menu.MenuEntry;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.security.core.userdetails.UserDetails;
-
-import static com.vaadin.flow.theme.lumo.LumoUtility.*;
 
 @PermitAll
 @Layout
 public class MainLayout extends AppLayout {
 
     private final AuthenticationContext authContext;
+    private final UserService userService;
+    private CompanyService companyService;
 
-    public MainLayout(AuthenticationContext authContext) {
+    public MainLayout(AuthenticationContext authContext, UserService userService, CompanyService companyService) {
         this.authContext = authContext;
+        this.userService = userService;
+        this.companyService = companyService;
+
         createHeader();
     }
 
@@ -71,6 +71,18 @@ public class MainLayout extends AppLayout {
 
         MenuItem profileMenu = menuBar.addItem(avatar);
         SubMenu subMenu = profileMenu.getSubMenu();
+
+        MenuItem editProfile = subMenu.addItem("Edit Profile");
+        editProfile.addClickListener(e -> {
+            User currentUser = userService.findByUsername(username);
+            EditProfileDialog dialog = new EditProfileDialog(currentUser, () -> {
+                userService.update(currentUser);
+                Notification notification = Notification.show("Passwords updated successfully", 3000, Notification.Position.BOTTOM_CENTER);
+                notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                notification.open();
+            });
+            dialog.open();
+        });
 
         MenuItem logoutItem = subMenu.addItem("Log out");
         logoutItem.addClickListener(e -> createLogoutDialog().open());

@@ -24,7 +24,7 @@ public class DeleteConfirmDialog extends Dialog {
         Span message = new Span("Are you sure you want to delete this car?");
         message.getStyle().set("font-size", "var(--lumo-font-size-m)");
 
-        Span carInfo = new Span(carDto.getYear() + " " + carDto.getMake() + " " + carDto.getModel());
+        Span carInfo = new Span(carDto.getMake() + " " + carDto.getModel() + " " + carDto.getFin());
         carInfo.getStyle()
                 .set("font-weight", "bold")
                 .set("display", "block")

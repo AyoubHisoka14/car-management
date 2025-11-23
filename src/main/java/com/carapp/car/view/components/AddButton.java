@@ -8,16 +8,16 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
-public class AddCarButton extends Div {
+public class AddButton extends Div {
 
-    public AddCarButton(Runnable onClick) {
+    public AddButton(String title, Runnable onClick) {
         getStyle()
                 .set("border", "2px dashed var(--lumo-contrast-30pct)")
                 .set("border-radius", "var(--lumo-border-radius-l)")
                 .set("background-color", "var(--lumo-contrast-5pct)")
                 .set("cursor", "pointer")
                 .set("transition", "all 0.3s ease")
-                .set("width", "50%")
+                .set("width", "300px")
                 .set("padding", "var(--lumo-space-m)");
 
         // Hover effects
@@ -43,7 +43,7 @@ public class AddCarButton extends Div {
         carIcon.setSize("32px");
         carIcon.getStyle().set("color", "var(--lumo-primary-color)");
 
-        Span text = new Span("Add New Car");
+        Span text = new Span(title);
         text.getStyle()
                 .set("font-size", "var(--lumo-font-size-l)")
                 .set("font-weight", "600")

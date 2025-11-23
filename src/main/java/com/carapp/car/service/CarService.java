@@ -2,12 +2,16 @@ package com.carapp.car.service;
 
 import com.carapp.auth.model.User;
 import com.carapp.car.model.Car;
+import com.carapp.company.model.Company;
 import com.carapp.car.repository.CarRepository;
+import com.carapp.company.repository.CompanyRepository;
 import com.carapp.dto.CarDto;
+import com.carapp.dto.CompanyDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -16,20 +20,36 @@ import java.util.stream.Collectors;
 public class CarService {
 
     private final CarRepository carRepository;
+    private final CompanyRepository companyRepository;
 
-    public CarService(CarRepository carRepository) {
+    public CarService(CarRepository carRepository, CompanyRepository companyRepository) {
         this.carRepository = carRepository;
+        this.companyRepository = companyRepository;
     }
 
     public List<CarDto> getAllCars() {
         return carRepository.findAll().stream()
-                .map(this::toDto)
+                .map(CarDto::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<CarDto> getCarsByOwnerId(Long ownerId) {
+        return carRepository.findByOwnerId(ownerId).stream()
+                .map(CarDto::toDto)
                 .collect(Collectors.toList());
     }
 
     public void saveCar(CarDto carDto, User owner) {
-        Car car = fromDto(carDto, owner);
+        Car car = CarDto.fromDto(carDto, owner);
         car.setCreatedAt(LocalDateTime.now());
+
+        if (carDto.getCompanies() != null && !carDto.getCompanies().isEmpty()) {
+            List<Company> companies = carDto.getCompanies().stream()
+                    .map(companyDto -> companyRepository.findById(companyDto.getId())
+                            .orElseThrow(() -> new RuntimeException("Company not found with id: " + companyDto.getId())))
+                    .collect(Collectors.toList());
+            car.setCompanies(companies);
+        }
 
         carRepository.save(car);
     }
@@ -38,7 +58,18 @@ public class CarService {
         Car existingCar = carRepository.findById(carDto.getId())
                 .orElseThrow(() -> new RuntimeException("Car not found with id: " + carDto.getId()));
 
-        // Update fields
+        if (existingCar.getCompanies() != null) {
+            existingCar.getCompanies().clear();
+        }
+
+        if (carDto.getCompanies() != null && !carDto.getCompanies().isEmpty()) {
+            List<Company> companies = carDto.getCompanies().stream()
+                    .map(companyDto -> companyRepository.findById(companyDto.getId())
+                            .orElseThrow(() -> new RuntimeException("Company not found with id: " + companyDto.getId())))
+                    .collect(Collectors.toList());
+            existingCar.setCompanies(companies);
+        }
+
         existingCar.setFin(carDto.getFin());
         existingCar.setMake(carDto.getMake());
         existingCar.setModel(carDto.getModel());
@@ -76,35 +107,5 @@ public class CarService {
             return "Color is required";
         }
         return null;
-    }
-
-    private Car fromDto(CarDto carDto, User owner) {
-        Car car = new Car();
-
-        car.setId(carDto.getId());
-        car.setFin(carDto.getFin());
-        car.setOwner(owner);
-        car.setMake(carDto.getMake());
-        car.setModel(carDto.getModel());
-        car.setYear(carDto.getYear());
-        car.setColor(carDto.getColor());
-        car.setPrice(carDto.getPrice());
-        car.setMileage(carDto.getMileage());
-        return car;
-    }
-
-    private CarDto toDto(Car car) {
-        return new CarDto(
-                car.getId(),
-                car.getFin(),
-                car.getOwner().getUsername(),
-                car.getMake(),
-                car.getModel(),
-                car.getYear(),
-                car.getColor(),
-                car.getPrice(),
-                car.getMileage(),
-                car.getCreatedAt()
-        );
     }
 }

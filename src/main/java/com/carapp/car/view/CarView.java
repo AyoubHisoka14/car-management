@@ -2,9 +2,12 @@ package com.carapp.car.view;
 
 import com.carapp.auth.model.User;
 import com.carapp.auth.service.UserService;
+import com.carapp.company.model.Company;
 import com.carapp.car.service.CarService;
 import com.carapp.car.view.components.*;
+import com.carapp.company.service.CompanyService;
 import com.carapp.dto.CarDto;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -33,21 +36,22 @@ public class CarView extends HorizontalLayout {
 
     private final CarService carService;
     private final UserService userService;
+    private final CompanyService companyService;
     private final AuthenticationContext authContext;
 
     private final FlexLayout carCardsContainer;
     private final CarTableView carTableView;
     private final Div mainContentArea; // Container that switches between table and cards
     private User currentUser;
-
     private List<CarDto> allCars;
     private String currentSearchTerm = "";
     private boolean showOnlyOwn = false;
     private boolean isTableView = false;
 
-    public CarView(CarService carService, UserService userService, AuthenticationContext authContext) {
+    public CarView(CarService carService, UserService userService, CompanyService companyService, AuthenticationContext authContext) {
         this.carService = carService;
         this.userService = userService;
+        this.companyService = companyService;
         this.authContext = authContext;
 
         setSizeFull();
@@ -57,7 +61,7 @@ public class CarView extends HorizontalLayout {
         loadCurrentUser();
         loadAllCars();
 
-        FilterSidebar sidebar = new FilterSidebar(this::onFilterChange);
+        FilterSidebar sidebar = new FilterSidebar(true, this::onFilterChange);
 
         // Cards container
         carCardsContainer = new FlexLayout();
@@ -107,23 +111,35 @@ public class CarView extends HorizontalLayout {
                 .set("padding", "var(--lumo-space-m)")
                 .set("background-color", "var(--lumo-base-color)");
 
-        // Left spacer
-        Div leftSpacer = new Div();
+        AddButton addCarButton = new AddButton("Add New Car", this::openAddCarDialog);
 
-        AddCarButton addCarButton = new AddCarButton(this::openAddCarDialog);
+        Button companiesButton = new Button("Manage Companies", new Icon(VaadinIcon.BUILDING), e ->
+                UI.getCurrent().navigate("companies")
+        );
+        companiesButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        companiesButton.getStyle()
+                .set("cursor", "pointer")
+                .set("text-align", "center")
+                .set("font-size", "var(--lumo-font-size-l)")
+                .set("transition", "all 0.3s ease");
+        companiesButton.setWidth("300px");
+        companiesButton.setHeightFull();
 
-        Button toggleViewButton = new Button("Table", new Icon(VaadinIcon.TABLE));
-        toggleViewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        toggleViewButton.addClickListener(e -> {
-            isTableView = !isTableView;
-            toggleViewButton.setText(isTableView ? "Cards" : "Table");
-            toggleViewButton.setIcon(new Icon(isTableView ? VaadinIcon.GRID_SMALL : VaadinIcon.TABLE));
-            updateView();
+        companiesButton.getElement().addEventListener("mouseenter", e -> {
+            companiesButton.getStyle()
+                    .set("transform", "translateY(-2px)")
+                    .set("box-shadow", "0 4px 8px rgba(0,0,0,0.2)");
         });
 
-        buttonBar.add(leftSpacer, addCarButton, toggleViewButton);
+        companiesButton.getElement().addEventListener("mouseleave", e -> {
+            companiesButton.getStyle()
+                    .set("transform", "translateY(0)")
+                    .set("box-shadow", "none");
+        });
+
+        buttonBar.add(addCarButton, companiesButton);
         buttonBar.setAlignItems(FlexComponent.Alignment.CENTER);
-        buttonBar.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        buttonBar.setJustifyContentMode(JustifyContentMode.CENTER);
 
         return buttonBar;
     }
@@ -175,7 +191,7 @@ public class CarView extends HorizontalLayout {
         } else {
             cars.forEach(carDto -> {
                 boolean isOwner = carService.isOwner(carDto, currentUser);
-                CarCard carCard = new CarCard(carDto, isOwner,
+                CarCard carCard = new CarCard(carDto, isOwner, false,
                         () -> openEditCarDialog(carDto),
                         () -> confirmDeleteCar(carDto)
                 );
@@ -238,7 +254,7 @@ public class CarView extends HorizontalLayout {
     private void openAddCarDialog() {
         CarDto newCarDto = new CarDto();
 
-        CarFormDialog dialog = new CarFormDialog(newCarDto, false, carDto -> {
+        CarFormDialog dialog = new CarFormDialog(companyService, newCarDto, currentUser, false, carDto -> {
             String error = carService.getValidationError(carDto);
             if (error != null) {
                 showErrorNotification(error);
@@ -259,6 +275,7 @@ public class CarView extends HorizontalLayout {
                 carDto.getId(),
                 carDto.getFin(),
                 carDto.getOwnerUsername(),
+                carDto.getCompanies(),
                 carDto.getMake(),
                 carDto.getModel(),
                 carDto.getYear(),
@@ -268,7 +285,7 @@ public class CarView extends HorizontalLayout {
                 null
         );
 
-        CarFormDialog dialog = new CarFormDialog(editDto, true, updatedDto -> {
+        CarFormDialog dialog = new CarFormDialog(companyService, editDto, currentUser, true, updatedDto -> {
             String error = carService.getValidationError(updatedDto);
             if (error != null) {
                 showErrorNotification(error);

@@ -1,8 +1,13 @@
 package com.carapp.car.view.components;
 
+import com.carapp.auth.model.User;
+import com.carapp.company.model.Company;
+import com.carapp.company.service.CompanyService;
 import com.carapp.dto.CarDto;
+import com.carapp.dto.CompanyDto;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.icon.Icon;
@@ -14,20 +19,26 @@ import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 
-import java.util.function.Consumer;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class CarFormDialog extends Dialog {
 
+    private final CompanyService companyService;
     private final CarDto carDto;
+    private final User currentUser;
 
-    public CarFormDialog(CarDto carDto, boolean isEditMode, Function<CarDto, Boolean> onSave) {
+    public CarFormDialog(CompanyService companyService, CarDto carDto, User currentUser, boolean isEditMode, Function<CarDto, Boolean> onSave) {
+        this.companyService = companyService;
         this.carDto = carDto;
+        this.currentUser = currentUser;
 
         setHeaderTitle(isEditMode ? "Edit Car" : "Add New Car");
         setWidth("500px");
 
-        FormLayout formLayout = createCarForm();
+        FormLayout formLayout = createCarForm(isEditMode);
 
         Button saveButton = new Button("Save", new Icon(VaadinIcon.CHECK), e -> {
             boolean success = onSave.apply(carDto);
@@ -51,7 +62,7 @@ public class CarFormDialog extends Dialog {
         add(dialogLayout);
     }
 
-    private FormLayout createCarForm() {
+    private FormLayout createCarForm(boolean isEditMode) {
         FormLayout formLayout = new FormLayout();
         formLayout.getStyle().set("padding", "var(--lumo-space-m)");
 
@@ -91,12 +102,35 @@ public class CarFormDialog extends Dialog {
         mileageField.addValueChangeListener(e -> carDto.setMileage(e.getValue() != null ? e.getValue() : 0));
         mileageField.setMin(1);
 
-        formLayout.add(finField, makeField, modelField, colorField, priceField, mileageField);
+
+        MultiSelectComboBox<CompanyDto> companyDropdown = new MultiSelectComboBox<>("Company");
+
+        List<CompanyDto> allCompanies = companyService.getCompaniesByOwner(currentUser);
+
+        if (allCompanies.isEmpty()) {
+            companyDropdown.setPlaceholder("No companies available");
+            companyDropdown.setEnabled(false);
+        } else {
+            companyDropdown.setPlaceholder("Select companies");
+            companyDropdown.setItems(allCompanies);
+            companyDropdown.setItemLabelGenerator(CompanyDto::getName);
+            companyDropdown.addValueChangeListener(e -> carDto.setCompanies(companyDropdown.getValue().stream().toList()));
+            if (isEditMode) {
+                Set<CompanyDto> selectedCompanies = allCompanies.stream()
+                        .filter(company -> carDto.getCompanies().contains(company))
+                        .collect(Collectors.toSet());
+                companyDropdown.setValue(selectedCompanies);
+            }
+            companyDropdown.setEnabled(true);
+        }
+
+        formLayout.add(finField, makeField, modelField, colorField, priceField, mileageField, companyDropdown);
+
         formLayout.setResponsiveSteps(
                 new FormLayout.ResponsiveStep("0", 1),
                 new FormLayout.ResponsiveStep("400px", 2)
         );
-        formLayout.setColspan(finField, 2);
+        formLayout.setColspan(companyDropdown, 2);
 
         return formLayout;
     }
